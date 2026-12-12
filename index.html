@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Cozy Chess — {nama} lawan Yuchi</title>
+<title>Cozy Chess</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#3b2113">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cozy Chess">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -1880,7 +1887,7 @@ if (typeof document !== "undefined") {
     }
     for (const [node, asli] of namaTextNodes)
       node.nodeValue = isiNama(asli);
-    document.title = isiNama("Cozy Chess — {nama} lawan Yuchi");
+    document.title = "Cozy Chess";
   }
   function tetapkanNama(nama) {
     playerName = bersihNama(nama) || NAMA_BAWAAN;
@@ -3225,6 +3232,20 @@ if (typeof document !== "undefined") {
      kemajuan yang sudah ada tidak disentuh. */
   showScreen(playerName ? "menu" : "name");
 }
+/* PWA: daftarkan service worker hanya lewat https/localhost (mis. GitHub
+   Pages). Dibuka sebagai file lokal atau gagal daftar: game tetap jalan
+   persis sama tanpa mode offline. */
+try {
+  if (typeof navigator !== "undefined" && "serviceWorker" in navigator &&
+      typeof location !== "undefined" &&
+      (location.protocol === "https:" ||
+       location.hostname === "localhost" ||
+       location.hostname === "127.0.0.1")) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    });
+  }
+} catch (e) { /* abaikan: PWA opsional */ }
 </script>
 </body>
 </html>
