@@ -921,7 +921,9 @@
       <p><b>Ikon di bawah papan:</b> segitiga play untuk Partai Baru atau
         mulai ulang, panah melengkung untuk Mundur, bendera putih untuk
         Menyerah, pintu untuk Balik Papan, dan daftar untuk kembali ke
-        Menu tanpa kehilangan partai.</p>
+        Menu tanpa kehilangan partai. Saat partai berjalan, Menu dan
+        Menyerah meminta konfirmasi dulu, jadi salah pencet tidak
+        langsung keluar atau kalah.</p>
       <p><b>Petunjuk:</b> aktifkan dulu "Tombol petunjuk" di Pengaturan,
         lalu ikon buku lampu akan muncul di barisan ikon bawah papan untuk
         menunjukkan langkah terbaik menurut mesin dan menyorot kotak
@@ -2977,15 +2979,15 @@ if (typeof document !== "undefined") {
       save(); render();
       setTimeout(handleMatchEnd, 900);
     };
-    if (gameInProgress())
-      showConfirm("Menyerah?",
-        match.mode === "free"
-          ? "Yuchi menang partai ini."
-          : match.mode === "survival"
-            ? "Menyerah mengurangi satu hati di Mode Survival."
-            : "Partai melawan " + oppName() + " akan dianggap kalah.",
-        "Ya, menyerah", doResign);
-    else doResign();
+    /* Menyerah selalu berkonfirmasi, juga sebelum langkah pertama,
+       supaya salah pencet tidak langsung mengakhiri partai. */
+    showConfirm("Menyerah?",
+      match.mode === "free"
+        ? "Yuchi menang partai ini."
+        : match.mode === "survival"
+          ? "Menyerah mengurangi satu hati di Mode Survival."
+          : "Partai melawan " + oppName() + " akan dianggap kalah.",
+      "Ya, menyerah", doResign);
   });
   /* ---------- Navigasi layar: menu / mode / pengaturan / bantuan ---------- */
   const SCREENS = { name: "screenName", menu: "screenMenu", mode: "screenMode",
@@ -3527,11 +3529,25 @@ if (typeof document !== "undefined") {
       SFX.play("click"); showScreen("menu");
     });
   $("btnMenu").addEventListener("click", () => {
-    if (animating || thinking) return;
+    if (animating || thinking || flipping) return;
     SFX.play("click");
-    save(); /* partai berjalan tetap tersimpan */
-    if (match.mode === "story") openChapter(match.chapter);
-    else showScreen("menu");
+    const leave = () => {
+      save(); /* partai berjalan tetap tersimpan */
+      if (match.mode === "story") openChapter(match.chapter);
+      else showScreen("menu");
+    };
+    /* Saat partai berjalan, Menu meminta konfirmasi dulu supaya salah
+       pencet tidak langsung keluar. Belum ada langkah atau partai
+       sudah selesai: langsung keluar, tidak ada konteks yang hilang. */
+    if (gameInProgress())
+      showConfirm(
+        match.mode === "story" ? "Keluar ke layar bab?"
+                               : "Keluar ke menu utama?",
+        match.mode === "survival"
+          ? "Gelombang, hati, dan partai ini tetap tersimpan dan bisa dilanjutkan."
+          : "Partai ini tetap tersimpan dan bisa dilanjutkan.",
+        "Ya, keluar", leave);
+    else leave();
   });
   for (const btn of $("modeLevel").querySelectorAll("button"))
     btn.addEventListener("click", () => {
