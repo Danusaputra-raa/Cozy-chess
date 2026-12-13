@@ -468,12 +468,26 @@
   #screenMode #modeCollection { width: min(210px, 64%); margin-top: 16px; }
   #screenMode .img-btn.back { width: min(180px, 55%); }
   #screenMode .back-row { margin-top: 12px; }
-  /* Dialog cerita: Lanjut besar di atas, Lewati lebih kecil di bawahnya,
-     agar target ketuk tetap nyaman dan tulisan gambar terbaca. */
-  .dialog-actions { flex-direction: column; align-items: center; gap: 8px; }
-  .dialog-actions .img-btn { padding: 0; }
-  .dialog-actions #dialogNext { width: min(260px, 82%); }
-  .dialog-actions #dialogSkip { width: min(215px, 68%); }
+  /* Dialog cerita (revisi pemilik game): Lewati kiri, Lanjut/Mulai
+     kanan, sejajar sebaris di bawah teks dan jauh lebih ramping,
+     agar fokus pemain ke tulisan dialog. Padding vertikal menjaga
+     target ketuk tetap nyaman walau gambarnya kecil. */
+  .dialog-box .dialog-actions {
+    flex-direction: row; align-items: center;
+    justify-content: space-between; gap: 10px; margin-top: 10px;
+  }
+  .dialog-actions .img-btn { padding: 6px 0; }
+  .dialog-actions #dialogNext { width: min(150px, 47%); }
+  .dialog-actions #dialogSkip { width: min(140px, 44%); }
+  /* Layar nama konsisten: Lewati kiri, Mulai kanan, sebaris ramping
+     di bawah kolom nama. */
+  .name-actions {
+    display: flex; align-items: center;
+    justify-content: space-between; gap: 10px; margin-top: 16px;
+  }
+  .name-actions .img-btn { padding: 6px 0; }
+  .name-actions #nameStart { width: min(160px, 49%); }
+  .name-actions #nameSkip { width: min(140px, 43%); }
   /* Konfirmasi: Ya di atas, Batal di bawah, seukuran plakat dialog. */
   .confirm .actions {
     flex-direction: column-reverse; align-items: center; gap: 10px;
@@ -690,8 +704,10 @@
     <input class="name-input" id="nameInput" type="text" maxlength="16"
       placeholder="Tulis namamu di sini" autocomplete="off"
       aria-label="Nama pemain">
-    <button class="img-btn wide block" id="nameStart" aria-label="Mulai Bermain"><img decoding="async" data-tombol="mulai" alt="Mulai"></button>
-    <button class="img-btn small block" id="nameSkip" aria-label="Lewati"><img decoding="async" data-tombol="lewati" alt="Lewati"></button>
+    <div class="name-actions">
+      <button class="img-btn" id="nameSkip" aria-label="Lewati"><img decoding="async" data-tombol="lewati" alt="Lewati"></button>
+      <button class="img-btn" id="nameStart" aria-label="Mulai Bermain"><img decoding="async" data-tombol="mulai" alt="Mulai"></button>
+    </div>
   </div>
 </div>
 
