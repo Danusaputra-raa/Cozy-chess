@@ -457,6 +457,17 @@
   .img-btn.back { width: min(260px, 74%); }
   .img-btn.small { width: min(220px, 68%); }
   .back-row .img-btn { padding: 0; }
+  /* Layar Mode Permainan (revisi pemilik game): lambang mode jadi
+     elemen utama, Koleksi Lencana dan Kembali lebih ramping di
+     bawahnya. Baris lambang melebar menembus sebagian padding panel
+     agar keempatnya membesar tanpa meluber; hanya layar ini yang
+     berubah, tombol sejenis di layar lain tetap seperti semula. */
+  #screenMode .mode-emblems { margin: 10px -13px 8px; gap: 2px; }
+  #screenMode .mode-emblem img { height: min(28vw, 138px); }
+  #screenMode .img-btn { padding: 3px 0; }
+  #screenMode #modeCollection { width: min(210px, 64%); margin-top: 16px; }
+  #screenMode .img-btn.back { width: min(180px, 55%); }
+  #screenMode .back-row { margin-top: 12px; }
   /* Dialog cerita: Lanjut besar di atas, Lewati lebih kecil di bawahnya,
      agar target ketuk tetap nyaman dan tulisan gambar terbaca. */
   .dialog-actions { flex-direction: column; align-items: center; gap: 8px; }
