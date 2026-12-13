@@ -46,7 +46,9 @@
     background: none; border: none; padding: 0; margin: 0;
     cursor: pointer; line-height: 0; width: min(348px, 73%);
     -webkit-tap-highlight-color: transparent;
-    transition: transform .08s ease-out;
+    /* Reaksi tekan terasa jelas tapi ringan: hanya transform (GPU).
+       Lepas tombol memantul balik halus (sedikit overshoot). */
+    transition: transform .16s cubic-bezier(.34, 1.45, .64, 1);
   }
   .menu-btn.main { width: min(374px, 78%); }
   .menu-btn img {
@@ -54,8 +56,14 @@
     filter: drop-shadow(0 6px 10px rgba(0,0,0,.45));
     user-select: none; -webkit-user-drag: none; pointer-events: none;
   }
-  .menu-btn:active {
-    transform: translateY(2px) scale(.98); filter: brightness(1.1);
+  .menu-btn:active:not(:disabled) {
+    transform: translateY(2px) scale(.95);
+    transition-duration: .05s; box-shadow: none;
+  }
+  /* Sorotan terang + bayangan menyusut sesaat. Filter diganti seketika
+     (tanpa transisi filter) agar hanya satu repaint, bukan tiap frame. */
+  .menu-btn:active:not(:disabled) img {
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,.45)) brightness(1.16);
   }
   .menu-btn:focus-visible {
     outline: none;
@@ -291,18 +299,35 @@
     padding: 2px 0 0; box-shadow: none;
     display: flex; flex-direction: column; align-items: center; gap: 2px;
     color: #6b4423;
+    transition: transform .16s cubic-bezier(.34, 1.45, .64, 1),
+      opacity .12s ease-out;
   }
   .controls button.ctrl img {
     width: clamp(42px, 13.5vw, 54px); height: auto; display: block;
     filter: drop-shadow(0 3px 4px rgba(122, 74, 40, .35));
-    transition: transform .12s ease-out;
+    transition: transform .16s cubic-bezier(.34, 1.45, .64, 1);
     pointer-events: none;
   }
-  .controls button.ctrl:active { transform: none; }
-  .controls button.ctrl:active img {
-    transform: scale(.9); filter: drop-shadow(0 1px 2px rgba(122,74,40,.35))
-      brightness(1.08);
+  /* Seluruh tombol (ikon + label) mengecil nyata saat ditekan, ikonnya
+     sendiri sedikit membesar dan menyorot, lalu memantul balik. */
+  .controls button.ctrl:active:not(:disabled) {
+    transform: translateY(2px) scale(.93);
+    transition-duration: .05s; box-shadow: none;
   }
+  .controls button.ctrl:active:not(:disabled) img {
+    transform: scale(1.06);
+    filter: drop-shadow(0 1px 2px rgba(122,74,40,.35)) brightness(1.15);
+  }
+  .controls button.ctrl:active:not(:disabled) .ctrl-label {
+    color: #8a4d16;
+  }
+  /* Denyut membesar sesaat setelah ditekan (kelas .pop dari JS). */
+  @keyframes ctrlPop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.14); }
+    100% { transform: scale(1); }
+  }
+  .controls button.ctrl.pop img { animation: ctrlPop .28s ease-out; }
   .controls button.ctrl:focus-visible {
     outline: 3px solid #e08a3c; outline-offset: 1px;
   }
@@ -315,9 +340,27 @@
     font: inherit; font-weight: 700; border-radius: 999px; cursor: pointer;
     border: 2px solid #c98d4b; background: #ffe9c9; color: #5a3413;
     padding: 8px 14px; font-size: .92rem;
+    touch-action: manipulation;
+    /* Umpan balik tekan semua tombol teks/kartu: mengecil nyata, turun,
+       sorotan terang, bayangan menyusut, lalu pantulan balik halus.
+       Hanya transform/opacity/warna, tanpa transisi filter berat. */
+    transition: transform .16s cubic-bezier(.34, 1.45, .64, 1),
+      opacity .12s ease-out, background-color .12s ease-out,
+      border-color .12s ease-out, box-shadow .12s ease-out;
   }
-  button:active { transform: scale(.97); }
-  button:disabled { opacity: .45; cursor: default; transform: none; }
+  button:active:not(:disabled) {
+    transform: translateY(2px) scale(.95);
+    transition-duration: .05s;
+    box-shadow: inset 0 0 0 999px rgba(255,255,255,.30),
+      0 1px 3px rgba(90,52,19,.35);
+  }
+  /* Kartu bergambar ikut menyorot saat ditekan. */
+  .theme-card:active:not(:disabled) img,
+  .opp-card:active:not(:disabled) img.portrait {
+    filter: brightness(1.12);
+  }
+  button:disabled { opacity: .45; cursor: default; }
+  button:disabled:active { transform: none; }
   button.primary {
     background: #e08a3c; color: #fff8ec; border-color: #b96a24;
     box-shadow: 0 4px 12px rgba(185, 106, 36, .4);
@@ -363,6 +406,7 @@
     background: none; border: none; padding: 4px 0; cursor: pointer;
     line-height: 0; display: flex; align-items: center;
     justify-content: center; border-radius: 14px;
+    transition: transform .16s cubic-bezier(.34, 1.45, .64, 1);
   }
   .mode-emblem img {
     width: 100%; height: min(25vw, 122px); object-fit: contain;
@@ -370,7 +414,13 @@
     filter: drop-shadow(0 6px 10px rgba(0,0,0,.45));
     user-select: none; -webkit-user-drag: none; pointer-events: none;
   }
-  .mode-emblem:active { transform: scale(.96); }
+  .mode-emblem:active:not(:disabled) {
+    transform: translateY(2px) scale(.93);
+    transition-duration: .05s; box-shadow: none;
+  }
+  .mode-emblem:active:not(:disabled) img {
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,.45)) brightness(1.16);
+  }
   .mode-emblem:focus-visible {
     outline: 3px solid rgba(224,138,60,.85); outline-offset: 2px;
   }
@@ -408,6 +458,16 @@
     color: #5a3413; font-size: 1.15rem; font-weight: 900;
     display: flex; align-items: center; justify-content: center;
     box-shadow: 0 5px 14px rgba(0,0,0,.5); z-index: 2;
+    transition: transform .16s cubic-bezier(.34, 1.45, .64, 1),
+      box-shadow .12s ease-out;
+  }
+  /* Penanda tetap terpusat di titik petanya saat ditekan (translate
+     -50% tidak boleh tertimpa efek tekan tombol umum). */
+  .map-marker:active:not(:disabled) {
+    transform: translate(-50%, -50%) translateY(2px) scale(.9);
+    transition-duration: .05s;
+    box-shadow: inset 0 0 0 999px rgba(255,255,255,.30),
+      0 2px 6px rgba(0,0,0,.5);
   }
   .map-marker img { width: 34px; height: 34px; object-fit: contain;
     pointer-events: none; }
@@ -545,6 +605,20 @@
   .opp-bar .hearts img.lost { filter: grayscale(1) opacity(.35); }
   .survival-stats { text-align: center; line-height: 1.6; color: #6b4423; }
   .survival-stats .big { font-size: 2rem; font-weight: 900; color: #8a4d16; }
+  /* Gerakan dikurangi (pengaturan Animasi mati atau sistem meminta
+     reduced-motion): pantulan dan denyut hilang, tapi reaksi tekan
+     dasar, mengecil dan sorotan seketika, tetap terasa. */
+  body.no-anim button, body.no-anim .menu-btn, body.no-anim .mode-emblem,
+  body.no-anim .controls button.ctrl,
+  body.no-anim .controls button.ctrl img, body.no-anim .map-marker {
+    transition: none;
+  }
+  body.no-anim .controls button.ctrl.pop img { animation: none; }
+  @media (prefers-reduced-motion: reduce) {
+    button, .menu-btn, .mode-emblem, .controls button.ctrl,
+    .controls button.ctrl img, .map-marker { transition: none; }
+    .controls button.ctrl.pop img { animation: none; }
+  }
 
 </style>
 </head>
@@ -744,6 +818,10 @@
       <button id="setSound">Nyala</button>
     </div>
     <div class="setting-row">
+      <span>Getar<small>Getar halus saat tombol utama ditekan</small></span>
+      <button id="setVibrate">Nyala</button>
+    </div>
+    <div class="setting-row">
       <span>Animasi<small>Bidak meluncur saat bergerak</small></span>
       <button id="setAnim">Nyala</button>
     </div>
@@ -803,6 +881,9 @@
       <p><b>Nama pemain:</b> nama yang kamu masukkan di awal permainan
         dipakai Yuchi dan para penjaga untuk menyapamu di seluruh game.
         Kamu bisa menggantinya kapan pun di Pengaturan.</p>
+      <p><b>Getar:</b> tombol utama memberi getar halus saat ditekan,
+        seperti tombol sungguhan. Bisa dimatikan di Pengaturan, terpisah
+        dari saklar Suara.</p>
       <p><b>Lencana:</b> mengalahkan penjaga bab memberimu lencana
         wilayah itu. Lihat koleksimu di menu Mode Permainan.</p>
       <p><b>Kredit:</b> tombol Kredit di menu utama berisi pesan kecil
@@ -1870,7 +1951,7 @@ if (typeof document !== "undefined") {
   let game, historySAN, posKeys, undoStack, level, playerColor,
       orientation, gameOver, resultText, lastMove, selected, selMoves,
       thinking, hintBusy, pendingPromo, animating, animHidden, hintMove, hintText,
-      hintCount, soundOn, evalCache, pendingConfirm,
+      hintCount, soundOn, vibrateOn, evalCache, pendingConfirm,
       themeId, animOn, hintBtnOn, currentScreen,
       story, survivalBest, match, freeTheme, freeColor,
       duoTheme, duoRotate, flipping, playerName,
@@ -1905,7 +1986,8 @@ if (typeof document !== "undefined") {
   function tetapkanNama(nama) {
     playerName = bersihNama(nama) || NAMA_BAWAAN;
     save();
-    segarkanNama();
+    syncAnimClass();
+  segarkanNama();
     if (game) render();
   }
   const isDuo = () => !!match && match.mode === "duo";
@@ -1937,7 +2019,7 @@ if (typeof document !== "undefined") {
       localStorage.setItem(SAVE_KEY, JSON.stringify({
         game: serialize(game), historySAN, posKeys, undoStack,
         level, playerColor, orientation, gameOver, resultText, lastMove,
-        hintCount, soundOn, themeId, animOn, hintBtnOn,
+        hintCount, soundOn, vibrateOn, themeId, animOn, hintBtnOn,
         story, survivalBest, match, freeTheme, freeColor,
         duoTheme, duoRotate, playerName
       }));
@@ -1955,6 +2037,8 @@ if (typeof document !== "undefined") {
       resultText = d.resultText; lastMove = d.lastMove;
       hintCount = d.hintCount || 0;
       soundOn = d.soundOn !== false;
+      /* Getar tombol: simpanan lama belum punya, bawaan nyala. */
+      vibrateOn = d.vibrateOn !== false;
       /* Migrasi simpanan versi lama: tema/animasi belum ada -> default. */
       themeId = validTheme(d.themeId);
       animOn = d.animOn !== false;
@@ -3141,11 +3225,31 @@ if (typeof document !== "undefined") {
       : earned + " dari 6 lencana terkumpul. Kalahkan penjaga bab untuk " +
         "mendapatkan sisanya.";
   }
+  /* Pengaturan Animasi mati: pantulan/denyut tombol ikut mati lewat
+     kelas body.no-anim, reaksi tekan dasar tetap terasa. */
+  function syncAnimClass() {
+    if (document.body && document.body.classList)
+      document.body.classList.toggle("no-anim", !animOn);
+  }
+  /* Getar halus tombol utama. Saklar tersendiri di Pengaturan, terpisah
+     dari Suara, agar pemain bisa bisu tapi tetap terasa, atau sebaliknya.
+     Tidak didukung browser/HP: diam saja, tidak mengganggu. */
+  function getar(ms) {
+    if (!vibrateOn) return;
+    try {
+      if (typeof navigator !== "undefined" && navigator.vibrate)
+        navigator.vibrate(ms || 10);
+    } catch (e) { /* abaikan */ }
+  }
   function syncSettings() {
     $("nameSetting").value = playerName || "";
-    const s = $("setSound"), a = $("setAnim"), h = $("setHint");
+    const s = $("setSound"), a = $("setAnim"), h = $("setHint"),
+          g = $("setVibrate");
     s.textContent = soundOn ? "Nyala" : "Bisu";
     s.classList.toggle("on", soundOn);
+    g.textContent = vibrateOn ? "Nyala" : "Mati";
+    g.classList.toggle("on", vibrateOn);
+    syncAnimClass();
     a.textContent = animOn ? "Nyala" : "Mati";
     a.classList.toggle("on", animOn);
     h.textContent = hintBtnOn ? "Nyala" : "Mati";
@@ -3337,6 +3441,12 @@ if (typeof document !== "undefined") {
     if (soundOn) SFX.play("click");
     save(); syncSettings(); render();
   });
+  $("setVibrate").addEventListener("click", () => {
+    vibrateOn = !vibrateOn;
+    SFX.play("click");
+    if (vibrateOn) getar(12); /* contoh getarnya langsung terasa */
+    save(); syncSettings();
+  });
   $("setAnim").addEventListener("click", () => {
     animOn = !animOn;
     SFX.play("click");
@@ -3379,6 +3489,25 @@ if (typeof document !== "undefined") {
         document.body.classList.toggle("tab-hidden", !!document.hidden);
     });
 
+  /* Umpan balik tekan: getar halus pada tombol utama dan denyut ikon
+     kontrol, tepat saat jari menyentuh (pointerdown), bukan menunggu
+     klik selesai. Tombol nonaktif tidak bereaksi apa pun. */
+  const TOMBOL_UTAMA = ".menu-btn, .mode-emblem, .controls button.ctrl," +
+    " button.primary, .confirm .actions button," +
+    " .dialog-actions button, .wide-btn, .back-row button";
+  if (document.addEventListener)
+    document.addEventListener("pointerdown", e => {
+      const btn = e.target && e.target.closest
+        ? e.target.closest("button") : null;
+      if (!btn || btn.disabled) return;
+      if (btn.classList && btn.classList.contains("ctrl")) {
+        btn.classList.remove("pop");
+        void btn.offsetWidth; /* mulai ulang animasi denyut */
+        btn.classList.add("pop");
+      }
+      if (btn.matches && btn.matches(TOMBOL_UTAMA)) getar(10);
+    });
+
   /* Suara baru boleh hidup setelah gestur pertama pengguna. */
   document.addEventListener("pointerdown", () => SFX.unlock(),
                             { once: true });
@@ -3387,7 +3516,7 @@ if (typeof document !== "undefined") {
   level = 2; playerColor = "w"; orientation = "w";
   selected = -1; selMoves = []; thinking = false; pendingPromo = null;
   animating = false; animHidden = new Set();
-  hintMove = null; hintText = ""; hintCount = 0; soundOn = true;
+  hintMove = null; hintText = ""; hintCount = 0; soundOn = true; vibrateOn = true;
   evalCache = null; pendingConfirm = null;
   themeId = THEME_IDS[0]; animOn = true; hintBtnOn = false;
   story = { beaten: {}, seenIntro: {} };
