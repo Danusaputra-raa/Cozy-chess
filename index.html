@@ -513,6 +513,80 @@
     display: block; font-size: .78rem; font-weight: 600; color: #a5713a;
     margin-top: 2px; line-height: 1.3;
   }
+  /* ---------- Pilih lawan Mode Bebas (desain toska tersetujui) ---------- */
+  .opp-picker {
+    background: linear-gradient(165deg, #174f4b, #0f3538);
+    border: 2px solid #2e7d74; border-radius: 18px;
+    padding: 14px 12px 12px; color: #eef8f0;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12),
+      0 8px 22px rgba(15,53,56,.35);
+  }
+  .opp-panel { display: flex; gap: 14px; align-items: center; }
+  .opp-panel img.opp-big {
+    width: min(132px, 34vw); aspect-ratio: .92; object-fit: cover;
+    object-position: top; border-radius: 14px; flex: none;
+    border: 2px solid rgba(94,196,178,.65);
+    filter: drop-shadow(0 6px 12px rgba(0,0,0,.4));
+    user-select: none; -webkit-user-drag: none; pointer-events: none;
+  }
+  .opp-panel .opp-detail { flex: 1; min-width: 0; }
+  .opp-panel .opp-big-name {
+    font-size: 1.28rem; font-weight: 900; color: #ffd68c; line-height: 1.15;
+  }
+  .opp-panel .opp-chapter { color: #b2e2d6; font-weight: 700;
+    font-size: .86rem; margin-top: 2px; }
+  .opp-panel .opp-stars { color: #ffc454; font-size: 1.12rem;
+    letter-spacing: .14em; margin-top: 4px; line-height: 1; }
+  .opp-panel .opp-stars .off { color: rgba(178,226,214,.32); }
+  .opp-panel .opp-desc { color: #d7efe6; font-size: .9rem;
+    line-height: 1.45; margin: 7px 0 0; font-style: italic; }
+  .opp-faces {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 12px 6px; margin-top: 16px;
+  }
+  .opp-face {
+    background: none; border: none; box-shadow: none; padding: 2px 0 0;
+    border-radius: 14px; color: #eef8f0; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    min-width: 0; min-height: 48px;
+  }
+  .opp-face .face-wrap {
+    position: relative; width: min(58px, 13.5vw); aspect-ratio: 1;
+    border-radius: 50%; overflow: hidden; flex: none;
+    border: 2px solid #5ec4b2; background: #123c3e;
+  }
+  .opp-face img.face {
+    width: 100%; height: 100%; display: block; object-fit: cover;
+    object-position: 50% 12%; transform: scale(1.45);
+    user-select: none; -webkit-user-drag: none; pointer-events: none;
+  }
+  .opp-face .face-name {
+    font-size: .6rem; font-weight: 800; line-height: 1.15;
+    text-align: center; max-width: 100%; overflow-wrap: anywhere;
+  }
+  .opp-face.active .face-wrap {
+    border-color: #ffc454; border-width: 3px;
+    box-shadow: 0 0 0 2px rgba(255,196,84,.45), 0 4px 10px rgba(0,0,0,.4);
+  }
+  .opp-face.active .face-name { color: #ffd68c; }
+  .opp-face.locked { cursor: pointer; }
+  .opp-face.locked img.face { filter: grayscale(1) brightness(.42); }
+  .opp-face.locked .face-name { color: #82aaa4; }
+  .opp-face img.face-lock {
+    position: absolute; left: 50%; top: 50%; width: 42%; height: 42%;
+    transform: translate(-50%,-50%); object-fit: contain;
+    pointer-events: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,.6));
+  }
+  .opp-face:active:not(:disabled) img.face { filter: brightness(1.14); }
+  .opp-face.locked:active:not(:disabled) img.face {
+    filter: grayscale(1) brightness(.55);
+  }
+  .opp-face:focus-visible { outline: 3px solid #ffc454; outline-offset: 2px; }
+  @media (max-width: 380px) {
+    .opp-panel { gap: 10px; }
+    .opp-panel .opp-big-name { font-size: 1.12rem; }
+    .opp-panel .opp-desc { font-size: .84rem; }
+  }
   /* ---------- Peta kerajaan ---------- */
   .map-wrap { position: relative; width: 100%; }
   .map-wrap > img.map {
@@ -684,13 +758,14 @@
   body.no-anim button, body.no-anim .menu-btn, body.no-anim .mode-emblem,
   body.no-anim .img-btn,
   body.no-anim .controls button.ctrl,
-  body.no-anim .controls button.ctrl img, body.no-anim .map-marker {
+  body.no-anim .controls button.ctrl img, body.no-anim .map-marker,
+  body.no-anim .opp-face {
     transition: none;
   }
   body.no-anim .controls button.ctrl.pop img { animation: none; }
   @media (prefers-reduced-motion: reduce) {
     button, .menu-btn, .mode-emblem, .img-btn, .controls button.ctrl,
-    .controls button.ctrl img, .map-marker { transition: none; }
+    .controls button.ctrl img, .map-marker, .opp-face { transition: none; }
     .controls button.ctrl.pop img { animation: none; }
   }
 
@@ -757,13 +832,27 @@
 <div class="panel-screen screen" id="screenFree" hidden>
   <div class="panel">
     <h2>Mode Bebas</h2>
-    <p class="lead">Main santai lawan Yuchi. Tema cerita terbuka setelah
-      babnya selesai di Mode Story.</p>
+    <p class="lead">Pilih lawanmu: Yuchi, atau karakter kerajaan yang
+      sudah kamu kalahkan di Mode Story.</p>
+    <div class="opp-picker" id="oppPicker">
+      <div class="opp-panel">
+        <img decoding="async" class="opp-big" id="freeOppPortrait" alt="">
+        <div class="opp-detail">
+          <div class="opp-big-name" id="freeOppName"></div>
+          <div class="opp-chapter" id="freeOppChapter"></div>
+          <div class="opp-stars" id="freeOppStars" aria-hidden="true"></div>
+          <p class="opp-desc" id="freeOppDesc"></p>
+        </div>
+      </div>
+      <div class="opp-faces" id="freeOppFaces"></div>
+    </div>
+    <div id="freeLevelWrap">
     <h3>Level Yuchi</h3>
     <div class="segmented" id="modeLevel">
       <button data-level="1">1 · Santai</button>
       <button data-level="2">2 · Sedang</button>
       <button data-level="3">3 · Serius</button>
+    </div>
     </div>
     <h3>Kamu main</h3>
     <div class="segmented" id="modeColor">
@@ -943,6 +1032,8 @@
         satukan kembali Mahkota Kucing Emas. Setiap bab yang selesai
         membuka tema wilayah itu di Mode Bebas.</p>
       <p><b>Mode Bebas:</b> main santai lawan Yuchi dengan pilihan level,
+        atau lawan karakter kerajaan yang sudah kamu kalahkan di Mode
+        Story, dengan kekuatan sesuai karakternya,
         warna, dan tema. Tema Catur Klasik dan Kayu Jejak Kaki terbuka
         sejak awal; tema lain bergembok sampai babnya selesai di Mode
         Story.</p>
@@ -1462,6 +1553,42 @@ const ALL_OPPONENTS = CHAPTERS.flatMap((c, ci) =>
   c.opponents.map((o, oi) => ({ ...o, chapter: ci, index: oi, theme: c.id })));
 function opponentById(id) {
   return ALL_OPPONENTS.find(o => o.id === id) || null;
+}
+/* Pilih lawan Mode Bebas: deskripsi singkat + bintang kekuatan 1-5
+   mengikuti tingkat parameter Story tiap karakter (Algojo Bram
+   bintang 4 sesuai prototipe tersetujui). */
+const OPPONENT_STARS = [1, 1, 1, 2, 2, 2, 2, 3, 3, 3,
+                        4, 4, 4, 4, 5, 5, 5, 5];
+const OPPONENT_DESC = {
+  "yuchi": "Kucing oren penjaga papan kayu yang menemanimu berkelana. Lawan santai untuk berlatih, levelnya bisa kamu atur sendiri.",
+  "pion-tua": "Pion tertua di halaman rumah, guru catur pertama Yuchi. Langkahnya pelan dan hangat, seperti teh sore di beranda.",
+  "anjing": "Anjing penjaga gerbang yang taat aturan. Bentengnya kokoh, tapi ekornya selalu bergoyang untuk kawan.",
+  "nenek": "Penjaga permata Jejak Kaki yang bijak. Kudanya melompat jauh, hatinya tetap lurus dan hangat.",
+  "pemburu": "Mata dan telinga Hutan Hijau. Sabar dan jeli, ia menghukum langkah yang terburu-buru.",
+  "penjelajah": "Penjelajah periang pemeta semua jalan setapak rimba. Ranselnya penuh strategi yang susah ditebak.",
+  "ratu-daun": "Ratu penjaga jantung rimba. Tatapannya tajam, permainannya sebersih mata air hutan.",
+  "penari": "Penari Taman Sakura yang bermain seperti menari: anggun, ringan, tapi tepat sasaran.",
+  "tukang-kebun": "Perawat sakura yang mekar sepanjang tahun. Tangannya lembut, otaknya setajam gunting kebunnya.",
+  "putri-sakura": "Putri penjaga Permata Kelopak Sakura. Lembut dan berhati-hati, partainya seindah musim semi.",
+  "mandor": "Mandor tambang Raja Watu yang galak di mulut. Berani menantang, cepat ciut kalau kalah.",
+  "algojo": "Algojo gua kristal yang menjaga tambang Raja Watu. Kapaknya berat, langkahnya tidak pernah ragu.",
+  "raja-batu": "Raja tambang yang serakah menimbun semua yang berkilau. Licik, kuat, dan tidak suka kalah.",
+  "serigala": "Serigala putih penjaga jalan ke puncak beku. Tenang seperti danau es, tajam membaca gelisahmu.",
+  "ksatria-es": "Ksatria berzirah biru es pelindung Pertapa Wening. Terhormat, tegak, dan sangat tangguh.",
+  "pertapa": "Pertapa puncak beku yang ratusan tahun tak terkalahkan. Bermain perlahan, seperti salju turun.",
+  "pengawal": "Kucing berzirah ungu emas penjaga gerbang istana. Tegas dan setia, tidak membuka jalan sembarangan.",
+  "panglima": "Panglima istana tangan kanan penjaga mahkota. Hampir tak pernah salah langkah.",
+  "kucing-abu": "Penjaga istana yang menyembunyikan mahkota demi menguji hatimu. Lawan terkuat di enam wilayah."
+};
+function opponentStars(id) {
+  const i = ALL_OPPONENTS.findIndex(o => o.id === id);
+  return i >= 0 ? OPPONENT_STARS[i] : 0;
+}
+function opponentDesc(id) { return OPPONENT_DESC[id] || ""; }
+/* Lawan Bebas terbuka: Yuchi selalu; karakter hanya bila sudah
+   dikalahkan di Mode Story. */
+function freeOpponentUnlocked(beaten, id) {
+  return id === "yuchi" || !!beaten[id];
 }
 /* Kemajuan cerita: beaten = { idLawan: true }. */
 function chapterDone(beaten, ci) {
@@ -2031,6 +2158,7 @@ if (typeof module !== "undefined" && module.exports) {
                      CHAPTERS, CHAPTER_IDS, ALL_OPPONENTS, opponentById,
                      chapterDone, chapterUnlocked, opponentUnlocked,
                      badgeEarned, themeUnlocked, strengthMove,
+                     opponentStars, opponentDesc, freeOpponentUnlocked,
                      survivalParams, survivalOpponent, survivalStep,
                      bersihNama, isiNamaDengan, NAMA_BAWAAN,
                      PORTRAIT_IDS: Object.keys(PORTRAITS),
@@ -2047,7 +2175,7 @@ if (typeof document !== "undefined") {
       thinking, hintBusy, pendingPromo, animating, animHidden, hintMove, hintText,
       hintCount, soundOn, vibrateOn, evalCache, pendingConfirm,
       themeId, animOn, hintBtnOn, currentScreen,
-      story, survivalBest, match, freeTheme, freeColor,
+      story, survivalBest, match, freeTheme, freeColor, freeOpponent,
       duoTheme, duoRotate, flipping, playerName,
       lastResult, matchEndHandled, dialogQueue, dialogDone, dialogOpp,
       currentChapter, collectionReturn, badgeDone,
@@ -2086,8 +2214,11 @@ if (typeof document !== "undefined") {
   }
   const isDuo = () => !!match && match.mode === "duo";
   const colorName = c => c === "w" ? "Putih" : "Hitam";
+  /* Lawan partai berjalan: karakter Story/Survival, atau karakter
+     pilihan di Mode Bebas. Yuchi (dan Berdua) bukan karakter, jadi
+     null dan oppName() menyebut Yuchi. */
   const matchOpponent = () =>
-    match && match.mode !== "free" && match.mode !== "duo"
+    match && match.mode !== "duo" && match.opp && match.opp !== "yuchi"
       ? opponentById(match.opp) : null;
   const oppName = () => {
     const o = matchOpponent();
@@ -2114,7 +2245,7 @@ if (typeof document !== "undefined") {
         game: serialize(game), historySAN, posKeys, undoStack,
         level, playerColor, orientation, gameOver, resultText, lastMove,
         hintCount, soundOn, vibrateOn, themeId, animOn, hintBtnOn,
-        story, survivalBest, match, freeTheme, freeColor,
+        story, survivalBest, match, freeTheme, freeColor, freeOpponent,
         duoTheme, duoRotate, playerName
       }));
     } catch (e) { /* penyimpanan penuh/diblokir: abaikan */ }
@@ -2151,6 +2282,13 @@ if (typeof document !== "undefined") {
       match = d.match && d.match.mode ? d.match : { mode: "free" };
       freeTheme = validTheme(d.freeTheme || themeId);
       freeColor = d.freeColor === "b" ? "b" : "w";
+      /* Pilih lawan Mode Bebas: simpanan lama belum punya, bawaan
+         Yuchi; partai Bebas lama tetap melawan Yuchi. Pilihan yang
+         belum terbuka (mis. simpanan berubah) kembali ke Yuchi. */
+      freeOpponent = d.freeOpponent &&
+        freeOpponentUnlocked(story.beaten, d.freeOpponent)
+        ? d.freeOpponent : "yuchi";
+      if (match.mode === "free" && !match.opp) match.opp = "yuchi";
       /* Mode Berdua: simpanan lama belum punya pilihan ini. Field skor
          lama diabaikan begitu saja, fitur skor sudah dihapus. */
       duoTheme = validTheme(d.duoTheme || freeTheme);
@@ -2579,7 +2717,7 @@ if (typeof document !== "undefined") {
       if (step.over) {
         const reached = match.wave;
         if (reached > survivalBest) survivalBest = reached;
-        match = { mode: "free" };
+        match = { mode: "free", opp: freeOpponent };
         themeId = freeTheme; playerColor = freeColor;
         save();
         showSurvivalEnd(reached);
@@ -2740,7 +2878,7 @@ if (typeof document !== "undefined") {
   }
   function syncEngineMove() {
     const opp = matchOpponent();
-    return match.mode === "story" && opp
+    return opp && match.mode !== "survival"
       ? strengthMove(game, opp.strength)
       : match.mode === "survival"
         ? strengthMove(game, survivalParams(match.wave))
@@ -2755,7 +2893,7 @@ if (typeof document !== "undefined") {
     if (gameOver || animating || game.turn === playerColor) return;
     thinking = true; render();
     const opp = matchOpponent();
-    const request = match.mode === "story" && opp
+    const request = opp && match.mode !== "survival"
       ? engineRequest("strength", { params: opp.strength })
       : match.mode === "survival"
         ? engineRequest("strength",
@@ -2987,7 +3125,7 @@ if (typeof document !== "undefined") {
        supaya salah pencet tidak langsung mengakhiri partai. */
     showConfirm("Menyerah?",
       match.mode === "free"
-        ? "Yuchi menang partai ini."
+        ? oppName() + " menang partai ini."
         : match.mode === "survival"
           ? "Menyerah mengurangi satu hati di Mode Survival."
           : "Partai melawan " + oppName() + " akan dianggap kalah.",
@@ -3014,7 +3152,82 @@ if (typeof document !== "undefined") {
     if (name === "settings") syncSettings();
     if (name === "menu") render();
   }
+  /* Panel + deretan wajah Pilih Lawan. Wajah memakai potret yang
+     sudah tersemat, dipotong lingkaran lewat CSS, tanpa aset baru. */
+  function buildFreeOpponents() {
+    if (!freeOpponentUnlocked(story.beaten, freeOpponent))
+      freeOpponent = "yuchi";
+    const grid = $("freeOppFaces");
+    grid.innerHTML = "";
+    const choices = [{ id: "yuchi", name: "Yuchi" }, ...ALL_OPPONENTS];
+    for (const c of choices) {
+      const unlocked = freeOpponentUnlocked(story.beaten, c.id);
+      const btn = document.createElement("button");
+      btn.className = "opp-face" + (unlocked ? "" : " locked") +
+        (c.id === freeOpponent ? " active" : "");
+      btn.dataset.opp = c.id;
+      btn.setAttribute("aria-label",
+        unlocked ? "Lawan " + c.name : "Lawan terkunci");
+      btn.setAttribute("aria-pressed", c.id === freeOpponent ? "true" : "false");
+      btn.innerHTML =
+        `<span class="face-wrap">` +
+        `<img decoding="async" class="face" src="${PORTRAITS[c.id]}" alt="">` +
+        (unlocked ? "" :
+          `<img decoding="async" class="face-lock" src="${ICONS.gembok}" alt="">`) +
+        `</span><span class="face-name">${unlocked ? c.name : "???"}</span>`;
+      btn.addEventListener("click", () => pickFreeOpponent(c.id));
+      grid.appendChild(btn);
+    }
+    syncFreeOpponentPanel();
+  }
+  function syncFreeOpponentPanel() {
+    const opp = opponentById(freeOpponent);
+    $("freeOppPortrait").src = PORTRAITS[freeOpponent] || "";
+    $("freeOppPortrait").alt = opp ? opp.name : "Yuchi";
+    $("freeOppName").textContent = opp ? opp.name : "Yuchi";
+    $("freeOppChapter").textContent = opp
+      ? "Bab " + (opp.chapter + 1) + " · " + CHAPTERS[opp.chapter].name
+      : "Lawan bawaan · Level " +
+        ["", "Santai", "Sedang", "Serius"][level];
+    const stars = opp ? opponentStars(opp.id) : [0, 2, 3, 5][level];
+    $("freeOppStars").innerHTML = [1, 2, 3, 4, 5].map(i =>
+      i <= stars ? "★" : '<span class="off">★</span>').join("");
+    $("freeOppStars").setAttribute("aria-label",
+      "Kekuatan " + stars + " dari 5 bintang");
+    $("freeOppDesc").textContent = opponentDesc(freeOpponent);
+    /* Level hanya untuk Yuchi; karakter kekuatannya mengikuti Story. */
+    $("freeLevelWrap").hidden = !!opp;
+    for (const btn of $("freeOppFaces").children || []) {
+      btn.classList.toggle("active", btn.dataset.opp === freeOpponent);
+      btn.setAttribute("aria-pressed",
+        btn.dataset.opp === freeOpponent ? "true" : "false");
+    }
+  }
+  function pickFreeOpponent(id) {
+    SFX.play("click");
+    if (!freeOpponentUnlocked(story.beaten, id)) {
+      showConfirm("Lawan terkunci",
+        "Karakter ini terbuka setelah kamu mengalahkannya di Mode Story.",
+        "Mengerti", null);
+      return;
+    }
+    if (id === freeOpponent) return;
+    const apply = () => {
+      freeOpponent = id;
+      if (match.mode === "free") {
+        match.opp = id;
+        if (gameInProgress() || gameOver) newGame();
+      }
+      save(); syncFree(); render();
+    };
+    if (match.mode === "free" && gameInProgress())
+      showConfirm("Ganti lawan dan mulai baru?",
+        "Partai yang sedang berjalan akan hilang.",
+        "Ya, mulai baru", apply, syncFree);
+    else apply();
+  }
   function syncFree() {
+    buildFreeOpponents();
     for (const btn of $("modeLevel").querySelectorAll("button"))
       btn.classList.toggle("active", +btn.dataset.level === level);
     for (const btn of $("modeColor").querySelectorAll("button"))
@@ -3059,16 +3272,25 @@ if (typeof document !== "undefined") {
         ? "Ulangi Partai" : "Mulai Ulang";
       $("btnNew").setAttribute("aria-label", $("btnNewLabel").textContent);
     } else {
-      /* Mode Bebas: lawannya Yuchi, apa pun keadaan Story/Survival
-         sebelumnya. */
-      $("oppAvatar").src = PORTRAITS.yuchi || "";
-      $("oppName").textContent = "Yuchi";
-      $("oppInfo").textContent = "Mode Bebas · Level " + level + " · " +
-        ["", "Santai", "Sedang", "Serius"][level];
+      /* Mode Bebas: lawan pilihan pemain (Yuchi atau karakter yang
+         sudah dikalahkan), apa pun keadaan Story/Survival sebelumnya.
+         Isi bar ditulis ulang penuh agar sisa lawan lain tidak terbawa. */
+      const freeOpp = matchOpponent();
+      $("oppAvatar").src =
+        PORTRAITS[freeOpp ? freeOpp.id : "yuchi"] || "";
+      $("oppName").textContent = freeOpp ? freeOpp.name : "Yuchi";
+      $("oppInfo").textContent = freeOpp
+        ? "Mode Bebas · Bab " + (freeOpp.chapter + 1) + " · " +
+          CHAPTERS[freeOpp.chapter].name + " · " +
+          "★".repeat(opponentStars(freeOpp.id))
+        : "Mode Bebas · Level " + level + " · " +
+          ["", "Santai", "Sedang", "Serius"][level];
       $("oppHearts").innerHTML = "";
       $("gameTitle").textContent = "Cozy Chess";
-      $("gameSub").textContent =
-        isiNama("Partai santai {nama} lawan Yuchi, lanjut kapan pun kamu mau.");
+      $("gameSub").textContent = freeOpp
+        ? isiNama("Partai santai {nama} lawan " + freeOpp.name +
+                  ", lanjut kapan pun kamu mau.")
+        : isiNama("Partai santai {nama} lawan Yuchi, lanjut kapan pun kamu mau.");
       $("btnNewLabel").textContent = "Partai Baru";
       $("btnNew").setAttribute("aria-label", "Partai Baru");
     }
@@ -3089,7 +3311,7 @@ if (typeof document !== "undefined") {
   function enterFree() {
     const go = () => {
       const wasFree = match.mode === "free";
-      match = { mode: "free" };
+      match = { mode: "free", opp: freeOpponent };
       playerColor = freeColor;
       themeId = freeTheme;
       if (!wasFree || gameOver) newGame();
@@ -3644,7 +3866,7 @@ if (typeof document !== "undefined") {
   /* Umpan balik tekan: getar halus pada tombol utama dan denyut ikon
      kontrol, tepat saat jari menyentuh (pointerdown), bukan menunggu
      klik selesai. Tombol nonaktif tidak bereaksi apa pun. */
-  const TOMBOL_UTAMA = ".menu-btn, .mode-emblem, .img-btn," +
+  const TOMBOL_UTAMA = ".menu-btn, .mode-emblem, .img-btn, .opp-face," +
     " .controls button.ctrl," +
     " button.primary, .confirm .actions button," +
     " .dialog-actions button, .wide-btn, .back-row button";
@@ -3674,7 +3896,7 @@ if (typeof document !== "undefined") {
   themeId = THEME_IDS[0]; animOn = true; hintBtnOn = false;
   story = { beaten: {}, seenIntro: {} };
   survivalBest = 0; match = { mode: "free" };
-  freeTheme = themeId; freeColor = "w";
+  freeTheme = themeId; freeColor = "w"; freeOpponent = "yuchi";
   duoTheme = themeId; duoRotate = true; flipping = false;
   playerName = null;
   $("namePortrait").src = PORTRAITS.yuchi || "";
