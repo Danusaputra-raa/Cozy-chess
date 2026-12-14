@@ -22,9 +22,56 @@
       linear-gradient(160deg, #3b2113 0%, #5a341e 55%, #7a4a28 100%);
     color: #3b2413; display: flex; justify-content: center;
     padding: 12px 10px 28px;
+    /* Layar yang bergeser masuk tidak memunculkan gulir mendatar. */
+    overflow-x: clip;
   }
   .wrap { width: 100%; max-width: 540px; }
   .screen[hidden] { display: none !important; }
+  /* ---------- Paket transisi layar ----------
+     Bahasa geraknya: navigasi biasa bergeser mengikuti arah
+     (maju masuk dari kanan, kembali masuk dari kiri), masuk
+     partai/dialog cerita memudar sambil naik sedikit, masuk bab
+     dari peta membesar halus, perolehan lencana dan dialog
+     konfirmasi muncul memantul kecil. Hanya layar yang masuk
+     yang dianimasikan (yang keluar langsung sembunyi), hanya
+     transform + opacity, durasi singkat, dan tidak menghalangi
+     ketukan. Mati total bila Animasi mati / reduced-motion. */
+  @keyframes screenSlideFwd {
+    from { opacity: 0; transform: translateX(56px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes screenSlideBack {
+    from { opacity: 0; transform: translateX(-56px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes screenFadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes screenZoomIn {
+    from { opacity: 0; transform: scale(.92); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes screenPopIn {
+    0% { opacity: 0; transform: scale(.86); }
+    70% { opacity: 1; transform: scale(1.04); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes confirmFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .screen.enter-slide-fwd { animation: screenSlideFwd .3s ease-out; }
+  .screen.enter-slide-back { animation: screenSlideBack .3s ease-out; }
+  .screen.enter-fade { animation: screenFadeUp .32s ease-out; }
+  .screen.enter-zoom { animation: screenZoomIn .34s ease-out; }
+  .screen.enter-pop {
+    animation: screenPopIn .34s cubic-bezier(.34, 1.45, .64, 1);
+  }
+  .confirm.open { animation: confirmFadeIn .2s ease-out; }
+  .confirm.open .box {
+    animation: screenPopIn .28s cubic-bezier(.34, 1.45, .64, 1);
+  }
   /* ---------- Menu utama: latar balkon + logo + tombol gambar ---------- */
   .menu-screen {
     width: 100%; max-width: 540px; min-height: calc(100vh - 40px);
@@ -812,11 +859,22 @@
     transition: none;
   }
   body.no-anim .controls button.ctrl.pop img { animation: none; }
+  /* Transisi layar ikut mati: layar berganti langsung. */
+  body.no-anim .screen.enter-slide-fwd,
+  body.no-anim .screen.enter-slide-back,
+  body.no-anim .screen.enter-fade,
+  body.no-anim .screen.enter-zoom,
+  body.no-anim .screen.enter-pop,
+  body.no-anim .confirm.open,
+  body.no-anim .confirm.open .box { animation: none; }
   @media (prefers-reduced-motion: reduce) {
     button, .menu-btn, .mode-emblem, .img-btn, .controls button.ctrl,
     .controls button.ctrl img, .map-marker, .opp-face,
     .free-step.sliding { transition: none; }
     .controls button.ctrl.pop img { animation: none; }
+    .screen.enter-slide-fwd, .screen.enter-slide-back,
+    .screen.enter-fade, .screen.enter-zoom, .screen.enter-pop,
+    .confirm.open, .confirm.open .box { animation: none; }
   }
 
 </style>
@@ -3224,7 +3282,28 @@ if (typeof document !== "undefined") {
                     survivalEnd: "screenSurvivalEnd",
                     settings: "screenSettings", help: "screenHelp",
                     credit: "screenCredit", game: "screenGame" };
+  /* Kedalaman layar untuk arah geser navigasi biasa: masuk lebih
+     dalam = maju (masuk dari kanan), keluar = kembali (masuk dari
+     kiri). Jenis khusus mengalahkan arah: partai dan dialog cerita
+     memudar naik, bab dari peta membesar, lencana memantul. */
+  const SCREEN_DEPTH = { name: 0, menu: 0, mode: 1, settings: 1,
+                         help: 1, credit: 1, free: 2, duo: 2, map: 2,
+                         collection: 3, chapter: 3, duoEnd: 3,
+                         survivalEnd: 3, badge: 4, dialog: 4, game: 4 };
+  const ENTER_CLASSES = ["enter-slide-fwd", "enter-slide-back",
+                         "enter-fade", "enter-zoom", "enter-pop"];
+  let screenShownOnce = false, screenEnterTimer = null;
+  function screenTransition(from, to) {
+    if (!from || from === to || !animOn || reducedMotion()) return null;
+    if (to === "game" || to === "dialog") return "enter-fade";
+    if (to === "badge") return "enter-pop";
+    if (to === "chapter" && from === "map") return "enter-zoom";
+    return SCREEN_DEPTH[to] >= SCREEN_DEPTH[from]
+      ? "enter-slide-fwd" : "enter-slide-back";
+  }
   function showScreen(name) {
+    const prev = screenShownOnce ? currentScreen : null;
+    screenShownOnce = true;
     currentScreen = name;
     for (const [key, id] of Object.entries(SCREENS))
       $(id).hidden = key !== name;
@@ -3238,6 +3317,20 @@ if (typeof document !== "undefined") {
     if (name === "collection") buildCollection();
     if (name === "settings") syncSettings();
     if (name === "menu") render();
+    /* Transisi masuk murni tampilan: kelas animasi dipasang setelah
+       isi layar siap, lalu dicabut sendiri. Ketukan tidak ditahan
+       dan gulir sudah di atas, jadi tidak ada lompatan. */
+    const enter = screenTransition(prev, name);
+    const el = $(SCREENS[name]);
+    for (const c of ENTER_CLASSES) el.classList.remove(c);
+    if (screenEnterTimer) clearTimeout(screenEnterTimer);
+    if (enter) {
+      void el.offsetWidth; /* mulai ulang animasi dari awal */
+      el.classList.add(enter);
+      screenEnterTimer = setTimeout(() => {
+        for (const c of ENTER_CLASSES) el.classList.remove(c);
+      }, 400);
+    }
   }
   /* Panel + deretan wajah Pilih Lawan. Wajah memakai thumbnail kecil
      128px (FACES, varian terkunci sudah digelapkan), bukan potret
